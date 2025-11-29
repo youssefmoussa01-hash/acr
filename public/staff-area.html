@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Staff Area — American City Roleplay</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <link rel="stylesheet" href="/style.css"/>
+</head>
+
+<body>
+
+<header class="staff-topbar">
+  <div class="top-left">
+    <h1 class="page-title">Staff Area</h1>
+    <span id="userLabel" class="user-label"></span>
+  </div>
+
+  <div class="top-right">
+    <button class="btn purple" id="refreshBtn">Refresh</button>
+    <button class="btn purple" id="logoutBtn">Logout</button>
+  </div>
+</header>
+
+<main class="dashboard">
+
+  <!-- STAFF CHAT -->
+  <section class="card column">
+    <h2 class="card-title">Staff Chat</h2>
+    <div id="staffChat"></div>
+
+    <textarea id="chatMessage" placeholder="Your message..."></textarea>
+    <button id="sendChat" class="btn green">Send</button>
+  </section>
+
+  <!-- RIGHT PANEL -->
+  <section class="card column">
+
+    <!-- Announcement Section -->
+    <h2 class="card-title">Announcements</h2>
+    <div id="announcementBox"></div>
+
+    <div class="ownerOnly">
+      <h3 class="subtitle">Create Announcement</h3>
+      <textarea id="newAnnouncement" placeholder="Announcement text..."></textarea>
+      <button id="postAnnouncement" class="btn green">Post</button>
+    </div>
+
+    <!-- Promotions -->
+    <h2 class="card-title" style="margin-top: 20px;">Promotions / Demotions</h2>
+    <div id="promoFeed"></div>
+
+    <div class="ownerOnly">
+      <h3 class="subtitle">Promotion / Demotion</h3>
+      <input id="promoName" placeholder="Staff Name"/>
+      <select id="promoType">
+        <option value="promotion">Promotion</option>
+        <option value="demotion">Demotion</option>
+      </select>
+      <textarea id="promoReason" placeholder="Reason..."></textarea>
+      <button id="postPromo" class="btn green">Submit</button>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- STAFF ACCOUNTS (OWNER ONLY) -->
+<section class="card fullwidth ownerOnly">
+  <h2 class="card-title">Manage Accounts</h2>
+
+  <!-- ADD USER FORM -->
+  <div class="card" style="padding:15px; margin-bottom:15px;">
+    <h3 class="subtitle">Add New Staff Account</h3>
+
+    <input id="newId" placeholder="User ID (login ID)" />
+    <input id="newName" placeholder="Name" />
+    <input id="newPassword" placeholder="Password" type="password" />
+    
+    <select id="newRole">
+      <option value="staff">Staff</option>
+      <option value="admin">Admin</option>
+      <option value="owner">Owner</option>
+    </select>
+
+    <button id="addUserBtn" class="btn green" style="margin-top:10px;">Add User</button>
+  </div>
+
+  <table class="staff-table">
+    <thead>
+      <tr>
+        <th>ID / Name</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Disable</th>
+      </tr>
+    </thead>
+    <tbody id="staffAccounts"></tbody>
+  </table>
+</section>
+
+<footer class="footer">
+  © 2025 American City Roleplay Staff
+</footer>
+
+<!-- ========================== -->
+<!-- JS MOVED TO BOTTOM (FIX)   -->
+<!-- ========================== -->
+<script>
+// LOAD CURRENT USER
+async function loadUser() {
+  const res = await fetch('/api/staff/user', { credentials:'include' });
+  if (!res.ok) return location = "/staff";
+  const u = await res.json();
+  document.getElementById("userLabel").textContent =
+    `${u.name} (${u.role.toUpperCase()})`;
+  return u;
+}
+
+/* STAFF CHAT */
+async function loadStaffChat() {
+  const box = document.getElementById("staffChat");
+  const res = await fetch('/api/staff/messages', { credentials:'include' });
+  const msgs = await res.json();
+  if (!msgs.length) { box.innerHTML = `<p class="muted">No messages.</p>`; return; }
+  box.innerHTML = "";
+  msgs.reverse().forEach(m => {
+    box.innerHTML += `
+      <div class="msg-card">
+        <p><strong>${m.senderName}</strong> — ${new Date(m.timestamp).toLocaleString()}</p>
+        <p>${m.text}</p>
+      </div>`;
+  });
+}
+
+document.getElementById("sendChat").onclick = async () => {
+  const text = chatMessage.value.trim();
+  if (!text) return;
+  await fetch('/api/staff/messages', {
+    method:'POST',
+    credentials:'include',
+    headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify({ text })
+  });
+  chatMessage.value = "";
+  loadStaffChat();
+};
+
+/* ANNOUNCEMENTS */
+async function loadAnnouncement() {
+  const box = document.getElementById("announcementBox");
+  const res = await fetch('/api/staff/meeting', { credentials:'include' });
+  const a = await res.json();
+
+  if (!a.notes) {
+    box.innerHTML = `<p class="muted">No announcements.</p>`;
+    return;
+  }
+
+  box.innerHTML = `
+    <div class="msg-card">
+      <p><strong>Updated:</strong> ${new Date(a.lastUpdatedTimestamp).toLocaleString()}</p>
+      <p>${a.notes}</p>
+    </div>`;
+}
+
+postAnnouncement.onclick = async () => {
+  await fetch('/api/staff/meeting', {
+    method:'POST',
+    credentials:'include',
+    headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify({
+      title:"Announcement",
+      notes:newAnnouncement.value
+    })
+  });
+  newAnnouncement.value = "";
+  loadAnnouncement();
+};
+
+/* PROMOTIONS */
+async function loadPromotions() {
+  const res = await fetch('/api/staff/promotions', { credentials:'include' });
+  const promos = await res.json();
+  const box = document.getElementById("promoFeed");
+  box.innerHTML = "";
+  promos.reverse().forEach(p => {
+    box.innerHTML += `
+      <div class="msg-card">
+        <p><strong>${p.staff}</strong> —
+        <span style="color:${p.type === 'promotion' ? '#00ff99' : '#ff5555'}">${p.type.toUpperCase()}</span></p>
+        <p>${p.reason}</p>
+        <p class="muted">${new Date(p.timestamp).toLocaleString()}</p>
+      </div>`;
+  });
+}
+
+postPromo.onclick = async () => {
+  await fetch('/api/staff/promotions', {
+    method:'POST',
+    credentials:'include',
+    headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify({
+      staff: promoName.value,
+      type: promoType.value,
+      reason: promoReason.value
+    })
+  });
+  promoName.value = "";
+  promoReason.value = "";
+  loadPromotions();
+};
+
+/* ACCOUNTS */
+async function loadStaffAccounts() {
+  const res = await fetch('/api/staff/accounts', { credentials:'include' });
+  const users = await res.json();
+  const tbody = document.getElementById("staffAccounts");
+  tbody.innerHTML = "";
+
+  users.forEach(u => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${u.id} / ${u.name}</td>
+        <td>${u.role}</td>
+        <td>${u.disabled ? "Disabled" : "Active"}</td>
+        <td>
+          <button class="btn red ownerOnly" onclick="toggleAcc('${u.id}')">
+            ${u.disabled ? "Enable" : "Disable"}
+          </button>
+        </td>
+      </tr>`;
+  });
+}
+
+async function toggleAcc(id) {
+  await fetch('/api/staff/disable', {
+    method:'POST',
+    credentials:'include',
+    headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify({ id })
+  });
+  loadStaffAccounts();
+}
+
+/* ADD USER */
+document.getElementById("addUserBtn").onclick = async () => {
+  const id = newId.value.trim();
+  const name = newName.value.trim();
+  const password = newPassword.value.trim();
+  const role = newRole.value;
+
+  if (!id || !name || !password) {
+    alert("All fields required!");
+    return;
+  }
+
+  const res = await fetch('/api/staff/add', {
+    method:'POST',
+    credentials:'include',
+    headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify({ id, name, password, role })
+  });
+
+  if (res.ok) {
+    alert("User added!");
+    newId.value = "";
+    newName.value = "";
+    newPassword.value = "";
+    loadStaffAccounts();
+  } else {
+    const json = await res.json();
+    alert(json.error || "Error adding user");
+  }
+};
+
+/* PERMISSIONS */
+function applyPermissions(u) {
+  document.querySelectorAll(".ownerOnly")
+    .forEach(el => el.style.display = (u.role === "owner") ? "block" : "none");
+}
+
+/* LOGOUT */
+logoutBtn.onclick = async () => {
+  await fetch('/api/staff/logout', { method:'POST', credentials:'include' });
+  location = "/staff";
+};
+
+/* INIT */
+(async function init() {
+  const user = await loadUser();
+  applyPermissions(user);
+
+  loadStaffChat();
+  loadAnnouncement();
+  loadPromotions();
+  loadStaffAccounts();
+})();
+</script>
+
+</body>
+</html>

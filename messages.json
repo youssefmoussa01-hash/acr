@@ -1,0 +1,30 @@
+[
+  {
+    "id": "1764404463620",
+    "senderId": "youssef",
+    "senderName": "Unknown",
+    "text": "hi",
+    "timestamp": 1764404463620
+  },
+  {
+    "id": "1764404898946",
+    "text": "hello",
+    "timestamp": 1764404898946,
+    "senderId": "vera",
+    "senderName": "Unknown"
+  },
+  {
+    "id": "1764406768153",
+    "senderId": "youssef",
+    "senderName": "Youssef",
+    "text": "hi",
+    "timestamp": 1764406768153
+  },
+  {
+    "id": 1764444289635,
+    "senderId": "youssef",
+    "senderName": "Youssef",
+    "text": "hello",
+    "timestamp": 1764444289635
+  }
+]

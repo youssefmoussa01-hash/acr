@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Staff Login — American City Roleplay</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- FIXED: absolute path -->
+  <link rel="stylesheet" href="/style.css" />
+
+  <style>
+    body {
+      background: #111;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .login-container {
+      background: #1a1a1a;
+      padding: 2rem;
+      border-radius: 12px;
+      width: 350px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.5);
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 1rem;
+      color: #4fa3ff;
+    }
+    .login-form label {
+      display: block;
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+    .login-form input {
+      width: 100%;
+      padding: 0.7rem;
+      border-radius: 6px;
+      border: none;
+      margin-top: 0.3rem;
+      background: #222;
+      color: #fff;
+    }
+    .button {
+      margin-top: 1.5rem;
+      width: 100%;
+      padding: 0.8rem;
+      background: #4fa3ff;
+      border: none;
+      color: white;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .button:hover {
+      background: #2f8bea;
+    }
+    #error {
+      margin-top: 1rem;
+      color: #ff4f4f;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-container">
+    <h1>Staff Login</h1>
+
+    <form id="staffLogin" class="login-form" autocomplete="off">
+
+      <label for="staffId">Staff ID</label>
+      <input id="staffId" name="staffId" required>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required>
+
+      <div id="error"></div>
+
+      <button type="submit" class="button">Sign in</button>
+    </form>
+  </div>
+
+<script>
+document.getElementById('staffLogin').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const id = document.getElementById('staffId').value.trim();
+  const pw = document.getElementById('password').value;
+  const errorBox = document.getElementById('error');
+
+  errorBox.textContent = "";
+
+  try {
+    const res = await fetch('/api/staff/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ id: id, password: pw })
+    });
+
+    if (res.ok) {
+      // FIXED → GO TO STAFF DASHBOARD
+      window.location.href = '/staff';
+      return;
+    }
+
+    const json = await res.json().catch(() => ({ error: "Login failed" }));
+    errorBox.textContent = json.error || "Invalid credentials";
+
+  } catch (err) {
+    errorBox.textContent = "Network Error: " + err.message;
+  }
+});
+</script>
+
+</body>
+</html>

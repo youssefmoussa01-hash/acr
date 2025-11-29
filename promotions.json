@@ -1,0 +1,20 @@
+[
+  {
+    "id": "1764406789122805",
+    "staff": "sahaf",
+    "type": "promotion",
+    "reason": "his good",
+    "promoterId": "youssef",
+    "promoterName": "Youssef",
+    "timestamp": 1764406789124
+  },
+  {
+    "id": 1764436212534,
+    "staff": "sahaf",
+    "type": "demotion",
+    "reason": "h",
+    "promoterId": "youssef",
+    "promoterName": "Youssef",
+    "timestamp": 1764436212534
+  }
+]

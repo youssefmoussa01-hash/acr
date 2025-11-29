@@ -1,0 +1,40 @@
+node:internal/modules/cjs/loader:1424
+  throw err;
+  ^
+
+Error: Cannot find module './node.js'
+Require stack:
+- E:\ACR\node_modules\express-session\node_modules\debug\src\index.js
+- E:\ACR\node_modules\express-session\index.js
+- E:\ACR\server.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1421:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1059:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1064:22)
+    at Module._load (node:internal/modules/cjs/loader:1227:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:245:24)
+    at Module.require (node:internal/modules/cjs/loader:1504:12)
+    at require (node:internal/modules/helpers:152:16)
+    at Object.<anonymous> (E:\ACR\node_modules\express-session\node_modules\debug\src\index.js:9:20)
+    at Module._compile (node:internal/modules/cjs/loader:1761:14) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'E:\\ACR\\node_modules\\express-session\\node_modules\\debug\\src\\index.js',
+    'E:\\ACR\\node_modules\\express-session\\index.js',
+    'E:\\ACR\\server.js'
+  ]
+}
+Thrown at:
+    at node:internal/modules/cjs/loader:1421:15
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1059:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1064:22)
+    at node:internal/modules/cjs/loader:1227:37
+    at traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:245:24)
+    at node:internal/modules/cjs/loader:1504:12
+    at require (node:internal/modules/helpers:152:16)
+    at E:\ACR\node_modules\express-session\node_modules\debug\src\index.js:9:20
+    at node:internal/modules/cjs/loader:1761:14
+
+
+Node.js v24.11.1

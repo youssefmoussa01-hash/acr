@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Management Message System - Consolidated</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light blue-gray background */
+        }
+        .board-card {
+            min-height: 28rem; /* Ensure consistent height for boards */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+        }
+        .message-content-area {
+            max-height: 20rem; /* Fixed height for message scrolling */
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #94a3b8 #f1f5f9;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <div id="loading-indicator" class="text-center py-16">
+        <div class="animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-indigo-500 mx-auto"></div>
+        <p class="mt-4 text-gray-600 font-semibold">Authenticating and connecting to the network...</p>
+    </div>
+
+    <div id="app-container" class="hidden max-w-7xl mx-auto">
+        
+        <!-- Header & Role Selector -->
+        <header class="mb-10 p-6 bg-indigo-600 text-white rounded-xl shadow-lg flex flex-col md:flex-row justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-extrabold">Management Communications Hub</h1>
+                <p class="text-indigo-200 mt-1">Staff-to-Owner and Owner-to-All Messaging</p>
+            </div>
+            
+            <div class="mt-4 md:mt-0 flex items-center space-x-4">
+                <div id="user-info" class="text-sm font-medium"></div>
+                
+                <!-- Role Switcher -->
+                <div class="flex items-center space-x-2 bg-indigo-500 p-2 rounded-lg">
+                    <label for="role-selector" class="text-sm font-semibold text-white">Simulate Role:</label>
+                    <select id="role-selector" class="py-1 px-3 border border-indigo-400 rounded-md bg-white text-sm text-gray-800 focus:ring-teal-300 focus:border-teal-300">
+                        <option value="owner">Owner</option>
+                        <option value="staff">Staff</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+
+            <!-- 1. Staff Board (Owner Posts, Everyone Reads) -->
+            <div class="board-card bg-white p-6 rounded-xl border-t-4 border-blue-500">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center text-blue-600">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20v-2m0 2a3 3 0 01-9.287-1.857M5 20h5v-2a3 3 0 015.356-1.857M5 20v-2m0 2a3 3 0 005.356-1.857M12 18a5 5 0 01-5-5V7a5 5 0 0110 0v6a5 5 0 01-5 5z"></path></svg>
+                    Public Staff Board (Owner to All)
+                </h2>
+                <div id="staff-messages" class="message-content-area space-y-3">
+                    <p class="text-gray-400 text-center py-8">Loading staff messages...</p>
+                </div>
+            </div>
+
+            <!-- 2. Owner's Corner (Owner Posts, Everyone Reads - High-Level) -->
+            <div class="board-card bg-white p-6 rounded-xl border-t-4 border-red-500">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center text-red-600">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15.714c-3.64-4.834-8.777-6.075-10.749-6.075-1.921 0-3.141 1.092-3.141 2.973 0 1.942 1.254 3.125 3.037 3.125 1.704 0 4.29-1.295 6.78-2.618"></path></svg>
+                    Owner's Corner (High-Level Decisions)
+                </h2>
+                <div id="owner-messages" class="message-content-area space-y-3">
+                    <p class="text-gray-400 text-center py-8">Loading owner messages...</p>
+                </div>
+            </div>
+            
+            <!-- 3. Staff Inbox (Staff Posts, Owner Reads) - Only visible to Owner -->
+            <div id="staff-inbox-container" class="board-card bg-white p-6 rounded-xl border-t-4 border-teal-500 hidden">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center text-teal-600">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.85-5.9a1 1 0 011.3 0L21 8m-2 5l-7.75-5.813a1 1 0 00-1.5 0L5 13m14 3l-7 7-7-7"></path></svg>
+                    Staff Inbox (Owner's Private Messages)
+                </h2>
+                <div id="inbox-messages" class="message-content-area space-y-3">
+                    <p class="text-gray-400 text-center py-8">No private staff queries.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Submission Forms Section -->
+        <div class="mt-10 p-6 bg-yellow-50 rounded-xl border-2 border-yellow-300 shadow-xl">
+            <h3 class="text-xl font-semibold text-yellow-800 mb-4">Post Message</h3>
+
+            <!-- Owner Submission Form (Posts to Public or Executive Boards) -->
+            <form id="owner-form" class="space-y-4 hidden">
+                <p class="text-sm font-medium text-yellow-700">As the Owner, you can post announcements to public boards.</p>
+                <div>
+                    <label for="owner-target-board" class="block text-sm font-medium text-gray-700">Select Target Board</label>
+                    <select id="owner-target-board" required class="mt-1 block w-full py-2 px-3 border border-gray-300 rounded-md focus:ring-red-500 focus:border-red-500">
+                        <option value="staff_messages">Public Staff Board (All Staff)</option>
+                        <option value="owner_messages">Owner's Corner (High-Level)</option>
+                    </select>
+                </div>
+                <div>
+                    <textarea id="owner-message-content" rows="3" required class="mt-1 block w-full shadow-sm text-sm border-gray-300 rounded-md p-3 border focus:ring-red-500 focus:border-red-500" placeholder="Enter your official announcement here..."></textarea>
+                </div>
+                <button type="submit" class="w-full inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition duration-150 ease-in-out">
+                    Post Owner Message
+                </button>
+            </form>
+
+            <!-- Staff Submission Form (Posts ONLY to Staff Inbox) -->
+            <form id="staff-form" class="space-y-4 hidden">
+                <p class="text-sm font-medium text-yellow-700">As Staff, you can only submit private messages directly to the Owner's Inbox.</p>
+                <div>
+                    <label for="staff-message-content" class="block text-sm font-medium text-gray-700">Message to Owner (Staff Inbox)</label>
+                    <textarea id="staff-message-content" rows="3" required class="mt-1 block w-full shadow-sm text-sm border-gray-300 rounded-md p-3 border focus:ring-teal-500 focus:border-teal-500" placeholder="Enter your private query or feedback for the Owner..."></textarea>
+                </div>
+                <button type="submit" class="w-full inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition duration-150 ease-in-out">
+                    Submit to Owner's Inbox
+                </button>
+            </form>
+
+            <div id="form-status" class="mt-3 text-sm font-medium text-center"></div>
+        </div>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, addDoc, onSnapshot, collection, query, orderBy, serverTimestamp, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- Global Variables (Mandatory Canvas Environment Variables) ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        setLogLevel('debug'); // Enable debug logging for Firestore
+
+        // --- Firebase Setup & State ---
+        let app, db, auth;
+        let currentUserId = null;
+        let currentRole = localStorage.getItem('userRole') || 'owner'; // Persist role locally
+
+        // --- DOM Elements ---
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const appContainer = document.getElementById('app-container');
+        const userInfoDiv = document.getElementById('user-info');
+        const roleSelector = document.getElementById('role-selector');
+        
+        const staffMessagesDiv = document.getElementById('staff-messages');
+        const ownerMessagesDiv = document.getElementById('owner-messages');
+        const inboxMessagesDiv = document.getElementById('inbox-messages');
+        const staffInboxContainer = document.getElementById('staff-inbox-container');
+
+        const ownerForm = document.getElementById('owner-form');
+        const staffForm = document.getElementById('staff-form');
+        const formStatusDiv = document.getElementById('form-status');
+
+        // --- Helper Functions ---
+
+        const formatTimestamp = (timestamp) => {
+            if (timestamp && timestamp.toDate) {
+                return timestamp.toDate().toLocaleString();
+            }
+            return 'Just now';
+        };
+
+        const renderMessages = (messages, targetDiv) => {
+            if (messages.length === 0) {
+                targetDiv.innerHTML = '<p class="text-gray-400 text-center py-8">No messages here yet.</p>';
+                return;
+            }
+
+            targetDiv.innerHTML = messages.map(msg => `
+                <div class="p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                    <p class="text-gray-900 break-words">${msg.content}</p>
+                    <div class="text-xs text-gray-500 mt-1">
+                        Posted by <span class="font-semibold text-xs">${msg.posterRole || 'Unknown'} - ${msg.posterId.substring(0, 8)}...</span> on ${formatTimestamp(msg.timestamp)}
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        const setupMessageListener = (collectionName, renderTargetDiv) => {
+            // Public data path: /artifacts/{appId}/public/data/{collectionName}
+            const collectionPath = `/artifacts/${appId}/public/data/${collectionName}`;
+            const q = query(collection(db, collectionPath), orderBy('timestamp', 'desc'));
+
+            return onSnapshot(q, (snapshot) => {
+                const messages = [];
+                snapshot.forEach((doc) => {
+                    messages.push({ id: doc.id, ...doc.data() });
+                });
+                renderMessages(messages, renderTargetDiv);
+            }, (error) => {
+                console.error(`Error listening to ${collectionName}:`, error);
+                renderTargetDiv.innerHTML = `<p class="text-red-500 text-center py-4">Error loading: ${error.message}</p>`;
+            });
+        };
+
+        // --- Core App Logic ---
+
+        const updateUIForRole = (role) => {
+            currentRole = role;
+            localStorage.setItem('userRole', role); // Save selected role
+
+            const isOwner = role === 'owner';
+            const roleText = isOwner ? 'Owner (Full Access, Can Post to All)' : 'Staff (Read Public Boards, Message Owner Only)';
+            
+            userInfoDiv.textContent = `User ID: ${currentUserId.substring(0, 8)}... | Role: ${roleText}`;
+            roleSelector.value = role;
+
+            // 1. Board Visibility (Only Owner sees the Inbox)
+            staffInboxContainer.classList.toggle('hidden', !isOwner);
+
+            // 2. Form Visibility (Staff gets Staff-to-Owner form, Owner gets Public/Executive form)
+            ownerForm.classList.toggle('hidden', !isOwner);
+            staffForm.classList.toggle('hidden', isOwner);
+
+            // Adjust grid layout dynamically based on visibility
+            const gridContainer = appContainer.querySelector('.grid');
+            if (isOwner) {
+                // If owner is visible, show 3 columns on large screens
+                gridContainer.classList.remove('xl:grid-cols-2');
+                gridContainer.classList.add('xl:grid-cols-3');
+            } else {
+                // If owner is hidden, show 2 columns on large screens
+                gridContainer.classList.remove('xl:grid-cols-3');
+                gridContainer.classList.add('xl:grid-cols-2');
+            }
+        };
+        
+        const initApp = async (user) => {
+            currentUserId = user.uid;
+
+            // Initialize UI with the saved/default role
+            updateUIForRole(currentRole);
+
+            // Set up listeners for all boards
+            setupMessageListener('staff_messages', staffMessagesDiv); // All can read
+            setupMessageListener('owner_messages', ownerMessagesDiv); // All can read
+            setupMessageListener('staff_to_owner_inbox', inboxMessagesDiv); // Only Owner cares about this
+
+            // Hide loading and show app container
+            loadingIndicator.classList.add('hidden');
+            appContainer.classList.remove('hidden');
+        };
+        
+        // --- Event Handlers ---
+        
+        // Handler for the Role Selector dropdown
+        roleSelector.addEventListener('change', (e) => {
+            updateUIForRole(e.target.value);
+        });
+
+        // Universal Submission Function
+        const postMessage = async (boardName, content) => {
+            if (!content) return; // Prevent empty posts
+
+            const collectionPath = `/artifacts/${appId}/public/data/${boardName}`;
+
+            formStatusDiv.className = 'mt-3 text-sm font-medium text-blue-600';
+            formStatusDiv.textContent = `Posting message to ${boardName}...`;
+            
+            const submitButton = currentRole === 'owner' 
+                ? ownerForm.querySelector('button') 
+                : staffForm.querySelector('button');
+            submitButton.disabled = true;
+
+            try {
+                await addDoc(collection(db, collectionPath), {
+                    content: content,
+                    timestamp: serverTimestamp(),
+                    posterId: currentUserId,
+                    posterRole: currentRole
+                });
+
+                formStatusDiv.className = 'mt-3 text-sm font-medium text-green-600';
+                formStatusDiv.textContent = 'Message posted successfully!';
+                
+                // Clear the correct form field
+                if (currentRole === 'owner') {
+                    document.getElementById('owner-message-content').value = '';
+                } else {
+                    document.getElementById('staff-message-content').value = '';
+                }
+
+            } catch (error) {
+                console.error("Error adding document: ", error);
+                formStatusDiv.className = 'mt-3 text-sm font-medium text-red-600';
+                formStatusDiv.textContent = `Failed to post: ${error.message}`;
+            } finally {
+                submitButton.disabled = false;
+                setTimeout(() => formStatusDiv.textContent = '', 5000); // Clear status after 5s
+            }
+        };
+
+        // Owner Form Submission
+        ownerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const targetBoard = document.getElementById('owner-target-board').value;
+            const content = document.getElementById('owner-message-content').value.trim();
+            postMessage(targetBoard, content);
+        });
+        
+        // Staff Form Submission
+        staffForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const content = document.getElementById('staff-message-content').value.trim();
+            // Staff can ONLY post to the Staff Inbox
+            postMessage('staff_to_owner_inbox', content); 
+        });
+
+
+        // --- Initialization Sequence (Auth) ---
+        (async () => {
+            try {
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                await setPersistence(auth, browserSessionPersistence);
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        initApp(user);
+                    } else {
+                        try {
+                            if (initialAuthToken) {
+                                const userCredential = await signInWithCustomToken(auth, initialAuthToken);
+                                initApp(userCredential.user);
+                            } else {
+                                const userCredential = await signInAnonymously(auth);
+                                initApp(userCredential.user);
+                            }
+                        } catch (error) {
+                            console.error("Authentication failed during sign-in:", error);
+                            loadingIndicator.innerHTML = '<p class="text-red-500 text-center py-4">Failed to authenticate. Check console for details.</p>';
+                        }
+                    }
+                });
+
+            } catch (error) {
+                console.error("Firebase Initialization Error:", error);
+                loadingIndicator.innerHTML = '<p class="text-red-500 text-center py-4">Application failed to initialize. Check console for details.</p>';
+            }
+        })();
+    </script>
+</body>
+</html>
